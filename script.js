@@ -304,12 +304,31 @@ function createServiceCard(service, index) {
   arrow.classList.add("card-arrow");
   arrow.textContent = "→";
 
+  const button = document.createElement("button");
+
+  button.textContent = "Заказать";
+  button.classList.add("button", "button-primary");
+
+  button.dataset.service = service.title;
+
+  button.addEventListener("click", function () {
+    const serviceInput = document.querySelector("#service");
+    const contactForm = document.querySelector("#contact-form");
+    const nameInput = document.querySelector("#contact-name");
+
+    serviceInput.value = button.dataset.service;
+
+    contactForm.scrollIntoView();
+
+    nameInput.focus();
+  });
+
   article.appendChild(icon);
   article.appendChild(number);
   article.appendChild(title);
   article.appendChild(description);
   article.appendChild(arrow);
-
+  article.appendChild(button);
   return article;
 }
 
@@ -584,6 +603,8 @@ const showMoreButton = document.querySelector("#show-more");
 const categoryButtons = document.querySelectorAll(".filter-button");
 const techSelect = document.querySelector("#tech");
 const sortSelect = document.querySelector("#sort");
+const projectSearch = document.getElementById("project-search");
+const clearSearch = document.getElementById("clear-search");
 
 const projectTitles = projects.map((project) => project.title);
 
@@ -729,7 +750,11 @@ function updateEmptyState(projects) {
 }
 
 function updateProjects() {
-  let filteredProjects = filterProjects(projects, category);
+  const searchText = projectSearch.value.trim();
+
+  let filteredProjects = searchProjects(projects, searchText);
+
+  filteredProjects = filterProjects(filteredProjects, category);
 
   filteredProjects = filterByTechnology(filteredProjects, technology);
 
@@ -774,3 +799,221 @@ sortSelect.addEventListener("change", () => {
 showMoreButton.addEventListener("click", showMore);
 
 updateProjects();
+
+projectSearch.addEventListener("input", function () {
+  limit = 4;
+  updateProjects();
+});
+
+clearSearch.addEventListener("click", function () {
+  projectSearch.value = "";
+  limit = 4;
+  updateProjects();
+});
+
+updateProjects();
+
+function searchProjects(projects, query = "") {
+  const searchText = query.toLowerCase();
+
+  return projects.filter(
+    (project) =>
+      project.title.toLowerCase().includes(searchText) ||
+      project.description.toLowerCase().includes(searchText) ||
+      project.technologies.some((tech) =>
+        tech.toLowerCase().includes(searchText),
+      ),
+  );
+}
+
+console.log(searchProjects(projects, ""));
+console.log(searchProjects(projects, "xyz123"));
+
+const contactForm = document.getElementById("contact-form");
+
+contactForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  let isValid = true;
+
+  if (!validateName(nameInput.value)) {
+    isValid = false;
+    nameError.textContent = "Введите корректное имя";
+    nameInput.classList.add("invalid");
+  }
+
+  if (!validateEmail(emailInput.value)) {
+    isValid = false;
+    emailError.textContent = "Введите корректный Email";
+    emailInput.classList.add("invalid");
+  }
+
+  if (!validatePhone(phoneInput.value)) {
+    isValid = false;
+    phoneError.textContent = "Введите корректный номер";
+    phoneInput.classList.add("invalid");
+  }
+
+  if (!validateService(serviceInput.value)) {
+    isValid = false;
+    serviceError.textContent = "Выберите услугу";
+    serviceInput.classList.add("invalid");
+  }
+
+  if (!validateMessage(messageInput.value)) {
+    isValid = false;
+    messageError.textContent =
+      "Сообщение должно содержать от 10 до 500 символов";
+    messageInput.classList.add("invalid");
+  }
+
+  if (!consentInput.checked) {
+    isValid = false;
+    consentError.textContent = "Необходимо дать согласие";
+    consentInput.classList.add("invalid");
+  }
+
+  if (isValid) {
+    const formData = new FormData(contactForm);
+    const data = Object.fromEntries(formData);
+
+    console.log(data);
+  }
+});
+
+function validateName(name) {
+  const value = name.trim();
+
+  const nameRe = /^[А-Яа-яЁёA-Za-z\s-]+$/;
+
+  return value.length >= 2 && value.length <= 50 && nameRe.test(value);
+}
+
+const nameInput = document.getElementById("contact-name");
+const nameError = document.getElementById("name-error");
+
+nameInput.addEventListener("input", function () {
+  if (validateName(nameInput.value)) {
+    nameError.textContent = "";
+    nameInput.classList.remove("invalid");
+  } else {
+    nameError.textContent = "Введите корректное имя (2–50 символов)";
+    nameInput.classList.add("invalid");
+  }
+});
+
+function validateEmail(email) {
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  return emailRe.test(email.trim());
+}
+
+const emailInput = document.getElementById("contact-email");
+const emailError = document.getElementById("email-error");
+
+emailInput.addEventListener("input", function () {
+  if (validateEmail(emailInput.value)) {
+    emailError.textContent = "";
+    emailInput.classList.remove("invalid");
+  } else {
+    emailError.textContent = "Введите корректный Email";
+    emailInput.classList.add("invalid");
+  }
+});
+
+function validatePhone(phone) {
+  const cleanPhone = phone.replace(/[\s()-]/g, "");
+
+  const phoneRe = /^\+996\d{9}$/;
+
+  return phoneRe.test(cleanPhone);
+}
+const phoneInput = document.getElementById("contact-phone");
+const phoneError = document.getElementById("phone-error");
+
+phoneInput.addEventListener("input", function () {
+  let value = phoneInput.value.replace(/\D/g, "");
+
+  if (value.startsWith("996")) {
+    value = value.slice(3);
+  }
+
+  value = value.slice(0, 9);
+
+  let result = "+996";
+
+  if (value.length > 0) {
+    result += " (" + value.slice(0, 3);
+  }
+  if (value.length >= 3) {
+    result += ")";
+  }
+  if (value.length > 3) {
+    result += " " + value.slice(3, 6);
+  }
+  if (value.length > 6) {
+    result += "-" + value.slice(6, 9);
+  }
+  phoneInput.value = result;
+
+  if (validatePhone(phoneInput.value)) {
+    phoneError.textContent = "";
+    phoneInput.classList.remove("invalid");
+  } else {
+    phoneError.textContent = "Введите корректный номер";
+    phoneInput.classList.add("invalid");
+  }
+});
+
+const serviceInput = document.getElementById("service");
+const serviceError = document.getElementById("service-error");
+
+const messageInput = document.getElementById("contact-message");
+const messageError = document.getElementById("message-error");
+
+const consentInput = document.getElementById("consent");
+const consentError = document.getElementById("consent-error");
+
+function validateService(service) {
+  return service !== "";
+}
+
+serviceInput.addEventListener("change", function () {
+  if (validateService(serviceInput.value)) {
+    serviceError.textContent = "";
+    serviceInput.classList.remove("invalid");
+  } else {
+    serviceError.textContent = "Выберите услугу";
+    serviceInput.classList.add("invalid");
+  }
+});
+
+function validateMessage(message) {
+  const value = message.trim();
+
+  return value.length >= 10 && value.length <= 500;
+}
+
+messageInput.addEventListener("input", function () {
+  messageCounter.textContent = messageInput.value.length + " / 500";
+  if (validateMessage(messageInput.value)) {
+    messageError.textContent = "";
+    messageInput.classList.remove("invalid");
+  } else {
+    messageError.textContent =
+      "Сообщение должно содержать от 10 до 500 символов";
+    messageInput.classList.add("invalid");
+  }
+});
+
+const messageCounter = document.getElementById("message-counter");
+
+consentInput.addEventListener("change", function () {
+  if (consentInput.checked) {
+    consentError.textContent = "";
+    consentInput.classList.remove("invalid");
+  } else {
+    consentError.textContent = "Необходимо дать согласие";
+    consentInput.classList.add("invalid");
+  }
+});
