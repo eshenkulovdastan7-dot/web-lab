@@ -1,5 +1,5 @@
 # Growing Landing
-
+ https://eshenkulovdastan7-dot.github.io/web-lab/
 Персональный сайт-портфолио, созданный с помощью HTML, CSS и JavaScript.
 
 ## Возможности
