@@ -813,6 +813,8 @@ clearSearch.addEventListener("click", function () {
 
 updateProjects();
 
+//Лаб 13
+
 function searchProjects(projects, query = "") {
   const searchText = query.toLowerCase();
 
@@ -884,7 +886,7 @@ contactForm.addEventListener("submit", function (event) {
 function validateName(name) {
   const value = name.trim();
 
-  const nameRe = /^[А-Яа-яЁёA-Za-z\s-]+$/;
+  const nameRe = /^[А-Яа-яA-Za-z\s-]+$/;
 
   return value.length >= 2 && value.length <= 50 && nameRe.test(value);
 }
