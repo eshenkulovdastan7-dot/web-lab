@@ -362,23 +362,28 @@ renderServices(developer.services);
 
 const Theme = document.querySelector(".theme-toggle");
 
-console.log(Theme);
+function applyTheme(dark) {
+  document.body.classList.toggle("dark", dark);
 
-Theme.addEventListener("click", (event) => {
-  console.log(event.type);
-  console.log(event.target);
-
-  document.body.classList.toggle("dark");
-
-  if (document.body.classList.contains("dark")) {
+  if (dark) {
     Theme.textContent = "☀";
     Theme.setAttribute("aria-label", "Включить светлую тему");
-    Theme.setAttribute("aria-pressed", "true");
   } else {
     Theme.textContent = "☾";
     Theme.setAttribute("aria-label", "Включить тёмную тему");
-    Theme.setAttribute("aria-pressed", "false");
   }
+
+  Theme.setAttribute("aria-pressed", String(dark));
+}
+
+applyTheme(localStorage.getItem("theme") === "dark");
+
+Theme.addEventListener("click", () => {
+  const dark = !document.body.classList.contains("dark");
+
+  applyTheme(dark);
+
+  localStorage.setItem("theme", dark ? "dark" : "light");
 });
 
 const questions = document.querySelectorAll(".faq-question");
@@ -732,6 +737,19 @@ let technology = "all";
 let sortBy = "default";
 let limit = 4;
 
+let favorites = JSON.parse(localStorage.getItem("favorites") ?? "[]");
+
+let onlyFavorites = false;
+
+function filterFavorites(items) {
+  return onlyFavorites ? items.filter((p) => favorites.includes(p.id)) : items;
+}
+const favoritesButton = document.getElementById("favorites-filter");
+const favoritesCount = document.getElementById("favorites-count");
+
+function updateFavoritesCount() {
+  favoritesCount.textContent = favorites.length;
+}
 function updateCounter(count) {
   const displayed = Math.min(count, limit);
 
@@ -760,11 +778,31 @@ function updateProjects() {
 
   filteredProjects = sortProjects(filteredProjects, sortBy);
 
+  filteredProjects = filterFavorites(filteredProjects);
+
   renderProjects(filteredProjects, limit);
 
   updateCounter(filteredProjects.length);
 
   updateEmptyState(filteredProjects);
+}
+function debounce(callback, delay) {
+  let timeoutId = null;
+
+  function wrapper(...args) {
+    clearTimeout(timeoutId);
+
+    timeoutId = setTimeout(() => {
+      callback(...args);
+    }, delay);
+  }
+
+  wrapper.cancel = function () {
+    clearTimeout(timeoutId);
+    timeoutId = null;
+  };
+
+  return wrapper;
 }
 
 categoryButtons.forEach((button) => {
@@ -778,6 +816,7 @@ categoryButtons.forEach((button) => {
     button.classList.add("active");
 
     limit = 4;
+    saveFilters();
     updateProjects();
   });
 });
@@ -786,6 +825,7 @@ techSelect.addEventListener("change", () => {
   technology = techSelect.value;
 
   limit = 4;
+  saveFilters();
   updateProjects();
 });
 
@@ -793,6 +833,7 @@ sortSelect.addEventListener("change", () => {
   sortBy = sortSelect.value;
 
   limit = 4;
+  saveFilters();
   updateProjects();
 });
 
@@ -800,10 +841,21 @@ showMoreButton.addEventListener("click", showMore);
 
 updateProjects();
 
+const delayedUpdate = debounce(updateProjects, 300);
+
 projectSearch.addEventListener("input", function () {
+  query = projectSearch.value;
   limit = 4;
-  updateProjects();
+
+  if (query === "") {
+    delayedUpdate.cancel();
+    updateProjects();
+  } else {
+    delayedUpdate();
+  }
 });
+
+//Лаб 13
 
 clearSearch.addEventListener("click", function () {
   projectSearch.value = "";
@@ -812,8 +864,6 @@ clearSearch.addEventListener("click", function () {
 });
 
 updateProjects();
-
-//Лаб 13
 
 function searchProjects(projects, query = "") {
   const searchText = query.toLowerCase();
@@ -832,57 +882,6 @@ console.log(searchProjects(projects, ""));
 console.log(searchProjects(projects, "xyz123"));
 
 const contactForm = document.getElementById("contact-form");
-
-contactForm.addEventListener("submit", function (event) {
-  event.preventDefault();
-
-  let isValid = true;
-
-  if (!validateName(nameInput.value)) {
-    isValid = false;
-    nameError.textContent = "Введите корректное имя";
-    nameInput.classList.add("invalid");
-  }
-
-  if (!validateEmail(emailInput.value)) {
-    isValid = false;
-    emailError.textContent = "Введите корректный Email";
-    emailInput.classList.add("invalid");
-  }
-
-  if (!validatePhone(phoneInput.value)) {
-    isValid = false;
-    phoneError.textContent = "Введите корректный номер";
-    phoneInput.classList.add("invalid");
-  }
-
-  if (!validateService(serviceInput.value)) {
-    isValid = false;
-    serviceError.textContent = "Выберите услугу";
-    serviceInput.classList.add("invalid");
-  }
-
-  if (!validateMessage(messageInput.value)) {
-    isValid = false;
-    messageError.textContent =
-      "Сообщение должно содержать от 10 до 500 символов";
-    messageInput.classList.add("invalid");
-  }
-
-  if (!consentInput.checked) {
-    isValid = false;
-    consentError.textContent = "Необходимо дать согласие";
-    consentInput.classList.add("invalid");
-  }
-
-  if (isValid) {
-    const formData = new FormData(contactForm);
-    const data = Object.fromEntries(formData);
-
-    console.log(data);
-  }
-});
-
 function validateName(name) {
   const value = name.trim();
 
@@ -998,6 +997,7 @@ function validateMessage(message) {
 
 messageInput.addEventListener("input", function () {
   messageCounter.textContent = messageInput.value.length + " / 500";
+  localStorage.setItem("draft", messageInput.value);
   if (validateMessage(messageInput.value)) {
     messageError.textContent = "";
     messageInput.classList.remove("invalid");
@@ -1010,6 +1010,10 @@ messageInput.addEventListener("input", function () {
 
 const messageCounter = document.getElementById("message-counter");
 
+messageInput.value = localStorage.getItem("draft") ?? "";
+
+messageCounter.textContent = messageInput.value.length + " / 500";
+
 consentInput.addEventListener("change", function () {
   if (consentInput.checked) {
     consentError.textContent = "";
@@ -1017,5 +1021,314 @@ consentInput.addEventListener("change", function () {
   } else {
     consentError.textContent = "Необходимо дать согласие";
     consentInput.classList.add("invalid");
+  }
+});
+
+// 14
+
+const jsonProjects = JSON.stringify(projects);
+
+const restored = JSON.parse(jsonProjects);
+
+console.log("Тип JSON:", typeof jsonProjects);
+console.log("Тип восстановленных данных:", typeof restored);
+console.log("Количество исходных проектов:", projects.length);
+console.log("Количество восстановленных проектов:", restored.length);
+
+console.log("1. setitem");
+
+localStorage.setItem("name", "Dastan");
+localStorage.setItem("city", "Bishkek");
+
+console.log("2. getitem");
+
+console.log("Имя:", localStorage.getItem("name"));
+console.log("Город:", localStorage.getItem("city"));
+
+console.log("Возраст:", localStorage.getItem("age"));
+
+console.log("3. length");
+
+console.log("Количество:", localStorage.length);
+
+console.log("4. kay");
+
+for (let i = 0; i < localStorage.length; i++) {
+  console.log("Ключ:", localStorage.key(i));
+}
+
+console.log("5. removeitem");
+
+localStorage.removeItem("city");
+
+console.log("После удаления:", localStorage.length);
+
+console.log("6. clear");
+
+//localStorage.clear();
+
+console.log("После очистки:", localStorage.length);
+
+function saveFilters() {
+  localStorage.setItem(
+    "filters",
+    JSON.stringify({
+      category,
+      technology,
+      sortBy,
+    }),
+  );
+}
+
+const saved = JSON.parse(localStorage.getItem("filters") ?? "{}");
+
+category = saved.category ?? category;
+technology = saved.technology ?? technology;
+sortBy = saved.sortBy ?? sortBy;
+
+categoryButtons.forEach((button) => {
+  button.classList.toggle("active", button.dataset.category === category);
+});
+
+techSelect.value = technology;
+sortSelect.value = sortBy;
+
+updateProjects();
+
+const visitsCount = document.getElementById("visits-count");
+
+const visits = Number(sessionStorage.getItem("visits") ?? 0) + 1;
+
+sessionStorage.setItem("visits", String(visits));
+
+visitsCount.textContent = visits;
+
+function toggleFavorite(id) {
+  if (favorites.includes(id)) {
+    favorites = favorites.filter((item) => item !== id);
+  } else {
+    favorites.push(id);
+  }
+
+  localStorage.setItem("favorites", JSON.stringify(favorites));
+  updateFavoritesCount();
+
+  updateProjects();
+}
+
+const originalCreateProjectCard = createProjectCard;
+
+createProjectCard = function (project) {
+  const card = originalCreateProjectCard(project);
+
+  const heart = document.createElement("button");
+  heart.classList.add("btn-");
+  heart.type = "button";
+
+  heart.textContent = favorites.includes(project.id) ? "♥" : "♡";
+
+  heart.setAttribute("aria-pressed", String(favorites.includes(project.id)));
+
+  heart.setAttribute("aria-label", "Избранное");
+
+  heart.addEventListener("click", () => {
+    toggleFavorite(project.id);
+  });
+
+  card.appendChild(heart);
+
+  return card;
+};
+updateFavoritesCount();
+updateProjects();
+
+favoritesButton.addEventListener("click", () => {
+  onlyFavorites = !onlyFavorites;
+
+  limit = 4;
+
+  favoritesButton.setAttribute("aria-pressed", String(onlyFavorites));
+
+  favoritesButton.classList.toggle("active", onlyFavorites);
+
+  favoritesButton.textContent = onlyFavorites
+    ? "Показать все проекты"
+    : "Избранное";
+
+  updateProjects();
+});
+
+updateFavoritesCount();
+
+const slider = document.querySelector("#reviews");
+
+let intervalId = null;
+
+function startSlider() {
+  if (intervalId !== null) {
+    return;
+  }
+
+  intervalId = setInterval(nextSlide, 5000);
+
+  console.log("Слайдер запущен");
+}
+
+function stopSlider() {
+  clearInterval(intervalId);
+
+  intervalId = null;
+
+  console.log("Слайдер остановлен");
+}
+
+slider.addEventListener("mouseenter", stopSlider);
+
+slider.addEventListener("mouseleave", startSlider);
+
+startSlider();
+
+function sendForm(success = true) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (success) {
+        resolve("Форма успешно отправлена!");
+      } else {
+        reject("Ошибка отправки формы!");
+      }
+    }, 1000);
+  });
+}
+
+sendForm(true)
+  .then((result) => {
+    console.log(result);
+  })
+  .catch((error) => {
+    console.log(error);
+  })
+  .finally(() => {
+    console.log("Отправка завершена");
+  });
+
+function validateAgreement() {
+  if (!consentInput.checked) {
+    consentError.textContent = "Необходимо дать согласие";
+    consentInput.classList.add("invalid");
+    return false;
+  }
+
+  consentError.textContent = "";
+  consentInput.classList.remove("invalid");
+
+  return true;
+}
+
+function clearValidation() {
+  nameError.textContent = "";
+  emailError.textContent = "";
+  phoneError.textContent = "";
+  serviceError.textContent = "";
+  messageError.textContent = "";
+  consentError.textContent = "";
+
+  nameInput.classList.remove("invalid");
+  emailInput.classList.remove("invalid");
+  phoneInput.classList.remove("invalid");
+  serviceInput.classList.remove("invalid");
+  messageInput.classList.remove("invalid");
+  consentInput.classList.remove("invalid");
+}
+
+function updateMessageCounter() {
+  messageCounter.textContent = messageInput.value.length + " / 500";
+}
+
+const status = document.querySelector("#form-status");
+const spinner = status.querySelector(".spinner");
+const statusText = document.querySelector("#status-text");
+const sendBtn = document.querySelector("#send-btn");
+
+function setState(type, message = "") {
+  status.classList.remove("loading", "success", "error");
+  status.classList.add(type);
+
+  status.hidden = false;
+
+  spinner.hidden = type !== "loading";
+
+  statusText.textContent = message;
+
+  sendBtn.disabled = type === "loading";
+}
+let sending = false;
+
+contactForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (sending) return;
+
+  let isValid = true;
+
+  if (!validateName(nameInput.value)) {
+    isValid = false;
+    nameError.textContent = "Введите корректное имя";
+    nameInput.classList.add("invalid");
+  }
+
+  if (!validateEmail(emailInput.value)) {
+    isValid = false;
+    emailError.textContent = "Введите корректный Email";
+    emailInput.classList.add("invalid");
+  }
+
+  if (!validatePhone(phoneInput.value)) {
+    isValid = false;
+    phoneError.textContent = "Введите корректный номер";
+    phoneInput.classList.add("invalid");
+  }
+
+  if (!validateService(serviceInput.value)) {
+    isValid = false;
+    serviceError.textContent = "Выберите услугу";
+    serviceInput.classList.add("invalid");
+  }
+
+  if (!validateMessage(messageInput.value)) {
+    isValid = false;
+    messageError.textContent =
+      "Сообщение должно содержать от 10 до 500 символов";
+    messageInput.classList.add("invalid");
+  }
+
+  if (!validateAgreement()) {
+    isValid = false;
+  }
+
+  if (!isValid) return;
+
+  const data = Object.fromEntries(new FormData(contactForm));
+  console.log("Данные формы:", data);
+
+  sending = true;
+  sendBtn.disabled = true;
+
+  setState("loading", "Отправляем...");
+
+  try {
+    const result = await sendForm(Math.random() > 0.3);
+
+    contactForm.reset();
+    clearValidation();
+    updateMessageCounter();
+
+    localStorage.removeItem("draft");
+
+    setState("success", result);
+  } catch (err) {
+    setState("error", err.message || err);
+  } finally {
+    sending = false;
+    sendBtn.disabled = false;
   }
 });

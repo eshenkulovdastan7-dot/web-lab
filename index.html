@@ -209,6 +209,14 @@
           </div>
 
           <div class="portfolio-selects">
+            <button id="favorites-filter" type="button" aria-pressed="false">
+              Избранное
+            </button>
+
+            <p>
+              Всего в избранном:
+              <span id="favorites-count">0</span>
+            </p>
             <div class="select-field">
               <label for="tech">Технология</label>
               <select id="tech">
@@ -510,7 +518,12 @@
               Согласен на обработку данных
             </label>
             <small class="field-error" id="consent-error"></small>
+            <div id="form-status" role="status" hidden>
+              <span class="spinner" hidden></span>
+              <span id="status-text"></span>
+            </div>
             <button
+              id="send-btn"
               class="button button-primary"
               type="submit"
               title="Активируем на лекции №10"
@@ -533,6 +546,7 @@
           >dev</a
         ><span>Учебный проект · Growing Landing</span
         ><a href="#top">Наверх ↑</a>
+        <p>Количество загрузок страницы: <span id="visits-count">0</span></p>
       </div>
     </footer>
   </body>
