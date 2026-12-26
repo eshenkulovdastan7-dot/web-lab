@@ -1436,19 +1436,116 @@ body.dark .service-card {
   margin-top: 20px;
 }
 
-body.dark .portfolio-card {
-  background: #222;
-  color: white;
+/* ===== DARK THEME ===== */
+
+body.dark {
+  background: #151515;
+  color: #f5f5f5;
 }
 
+/* Header */
+body.dark .header {
+  background: #151515;
+}
+
+body.dark .nav a,
+body.dark .brand,
+body.dark .header-cta {
+  color: #fff;
+}
+
+/* Hero */
+body.dark .hero-description,
+body.dark .hero-position p,
+body.dark .hero-footnote {
+  color: #ccc;
+}
+
+/* Sections */
+body.dark .section-soft {
+  background: #1e1e1e;
+}
+
+body.dark .section-heading h2,
+body.dark .section-label,
+body.dark .section-intro {
+  color: #fff;
+}
+
+/* About */
+body.dark .about-panel,
+body.dark .learning-panel {
+  background: #222;
+  color: #fff;
+}
+
+/* Cards */
+body.dark .portfolio-card,
+body.dark .about-panel,
+body.dark .learning-panel,
+body.dark .stat-card,
+body.dark .review-card,
+body.dark .faq-item,
+body.dark .greeting-card,
+body.dark .blog-card {
+  background: #222;
+  color: #fff;
+}
+
+/* Filters */
 body.dark .filter-button {
   background: #222;
   color: white;
+  border-color: #444;
 }
 
 body.dark .filter-button.active {
   background: #667eea;
   color: white;
+}
+
+/* Inputs and selects */
+body.dark input,
+body.dark select,
+body.dark textarea {
+  background: #222;
+  color: white;
+  border-color: #555;
+}
+
+body.dark input::placeholder,
+body.dark textarea::placeholder {
+  color: #aaa;
+}
+
+/* FAQ */
+body.dark .faq-question {
+  color: white;
+}
+
+/* Text */
+body.dark p,
+body.dark label,
+body.dark span {
+  color: inherit;
+}
+
+/* Contact */
+body.dark .contact-form {
+  background: #222;
+  color: white;
+}
+
+/* Footer */
+body.dark .footer {
+  background: #111;
+  color: white;
+}
+
+/* Buttons */
+body.dark .button-outline {
+  color: white;
+  border-color: #777;
 }
 
 @media (max-width: 900px) {
@@ -1597,7 +1694,6 @@ body.dark .filter-button.active {
 .error {
   color: #b91c1c;
 }
-
 
 /* Lab 15: состояния загрузки и раздел Blog */
 .content-status {
