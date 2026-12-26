@@ -9,6 +9,7 @@
     />
     <title>Growing Landing — портфолио</title>
     <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="./js"></script>
     <script src="script.js" defer></script>
   </head>
   <body>
@@ -27,7 +28,8 @@
         ></label>
         <nav class="nav" aria-label="Основная навигация">
           <a href="./css/about.html">Обо мне</a><a href="#services">Услуги</a
-          ><a href="#projects">Проекты</a><a href="#contact">Контакты</a>
+          ><a href="#projects">Проекты</a><a href="#blog">Blog</a
+          ><a href="#contact">Контакты</a>
         </nav>
         <button
           class="theme-toggle"
@@ -168,6 +170,20 @@
               помощью JavaScript.
             </p>
           </div>
+          <p
+            id="services-status"
+            class="content-status"
+            role="status"
+            hidden
+          ></p>
+          <button
+            id="content-retry"
+            class="button button-outline"
+            type="button"
+            hidden
+          >
+            Повторить
+          </button>
           <div class="cards" id="services-list"></div>
         </div>
       </section>
@@ -373,6 +389,12 @@
               Подготовленный HTML-блок. На лекции №11 превратим его в слайдер.
             </p>
           </div>
+          <p
+            id="reviews-status"
+            class="content-status"
+            role="status"
+            hidden
+          ></p>
           <div class="review-card" id="review-card">
             <div class="review-stars" aria-label="Пять звёзд">★★★★★</div>
             <blockquote id="review-text">
@@ -439,6 +461,54 @@
             </div>
             <small>Активируем с помощью функций на лекции №12.</small>
           </div>
+        </div>
+      </section>
+
+      <section class="section section-soft" id="blog">
+        <div class="container">
+          <div class="section-heading">
+            <div>
+              <p class="section-label">07 / Blog</p>
+              <h2>Последние <em>публикации.</em></h2>
+            </div>
+            <p class="section-intro">
+              Публикации, авторы и комментарии загружаются из JSONPlaceholder.
+            </p>
+          </div>
+          <div class="blog-controls">
+            <label class="search-field" for="blog-search">
+              Поиск
+              <input
+                id="blog-search"
+                type="search"
+                placeholder="Поиск по заголовку"
+              />
+            </label>
+            <label class="search-field" for="blog-author">
+              Автор
+              <select id="blog-author" aria-label="Автор">
+                <option value="all">Все авторы</option>
+              </select>
+            </label>
+          </div>
+          <p id="blog-status" class="content-status" role="status" hidden></p>
+          <button
+            id="blog-retry"
+            class="button button-outline"
+            type="button"
+            hidden
+          >
+            Повторить
+          </button>
+          <div id="blog-list" class="blog-grid"></div>
+          <button
+            id="blog-more"
+            class="button button-outline"
+            type="button"
+            hidden
+          >
+            Показать ещё
+          </button>
         </div>
       </section>
 

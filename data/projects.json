@@ -1,0 +1,167 @@
+[
+  {
+    "id": 1,
+    "title": "Travel Landing",
+    "description": "Сайт туристического агентства с описанием путешествий.",
+    "category": "landing",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 5,
+    "year": 2025,
+    "image": "img/Travel.Landing.jpg"
+  },
+  {
+    "id": 2,
+    "title": "Fitness Landing",
+    "description": "Сайт спортивного клуба с информацией об услугах.",
+    "category": "landing",
+    "technologies": [
+      "HTML",
+      "CSS"
+    ],
+    "rating": 4,
+    "year": 2024,
+    "image": "img/Fitness Landing.jpg"
+  },
+  {
+    "id": 3,
+    "title": "Restaurant Landing",
+    "description": "Сайт ресторана с меню и контактной информацией.",
+    "category": "landing",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 5,
+    "year": 2025,
+    "image": "img/Restaurant Landing.jpg"
+  },
+  {
+    "id": 4,
+    "title": "Portfolio Landing",
+    "description": "Персональный сайт-портфолио разработчика.",
+    "category": "landing",
+    "technologies": [
+      "HTML",
+      "CSS"
+    ],
+    "rating": 4,
+    "year": 2026,
+    "image": "img/portfolio.jpg"
+  },
+  {
+    "id": 5,
+    "title": "Tech Store",
+    "description": "Интернет-магазин электроники и гаджетов.",
+    "category": "shop",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 5,
+    "year": 2026,
+    "image": "img/Tech Store.jpg"
+  },
+  {
+    "id": 6,
+    "title": "Clothing Shop",
+    "description": "Интернет-магазин одежды и аксессуаров.",
+    "category": "shop",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 4,
+    "year": 2025,
+    "image": "img/clothing.jpg"
+  },
+  {
+    "id": 7,
+    "title": "Book Store",
+    "description": "Магазин книг с каталогом и поиском.",
+    "category": "shop",
+    "technologies": [
+      "HTML",
+      "CSS"
+    ],
+    "rating": 5,
+    "year": 2024,
+    "image": "img/books.jpg"
+  },
+  {
+    "id": 8,
+    "title": "Furniture Shop",
+    "description": "Магазин мебели с каталогом товаров.",
+    "category": "shop",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 3,
+    "year": 2026,
+    "image": "img/furniture.jpg"
+  },
+  {
+    "id": 9,
+    "title": "Task Manager",
+    "description": "Приложение для управления повседневными задачами.",
+    "category": "app",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "React"
+    ],
+    "rating": 5,
+    "year": 2026,
+    "image": "img/tasks.jpg"
+  },
+  {
+    "id": 10,
+    "title": "Weather App",
+    "description": "Приложение для просмотра погоды.",
+    "category": "app",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 4,
+    "year": 2025,
+    "image": "img/weather.jpg"
+  },
+  {
+    "id": 11,
+    "title": "Calculator App",
+    "description": "Калькулятор для выполнения математических операций.",
+    "category": "app",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 5,
+    "year": 2024,
+    "image": "img/calculator.jpg"
+  },
+  {
+    "id": 12,
+    "title": "Notes App",
+    "description": "Приложение для создания и хранения заметок.",
+    "category": "app",
+    "technologies": [
+      "HTML",
+      "CSS"
+    ],
+    "rating": 4,
+    "year": 2026,
+    "image": "img/notes.jpg"
+  }
+]
